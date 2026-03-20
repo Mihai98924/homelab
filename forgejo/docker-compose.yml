@@ -2,17 +2,25 @@ networks:
   core:
     external: true
     name: core
+  internal:
+    internal: true
 
 services:
   server:
-    image: codeberg.org/forgejo/forgejo:13
+    image: codeberg.org/forgejo/forgejo:14.0.2
     container_name: forgejo
     environment:
       - USER_UID=1000
       - USER_GID=1000
+      - FORGEJO__database__DB_TYPE=postgres
+      - FORGEJO__database__HOST=forgejo-db:5432
+      - FORGEJO__database__NAME=${FORGEJO_DB_NAME}
+      - FORGEJO__database__USER=${FORGEJO_DB_USER}
+      - FORGEJO__database__PASSWD=${FORGEJO_DB_PASSWORD}
     restart: always
     networks:
       - core
+      - internal
     volumes:
       - ./forgejo:/data
       - ./etc/timezone:/etc/timezone:ro
@@ -20,3 +28,44 @@ services:
     ports:
       - '3000:3000'
       - '222:22'
+    depends_on:
+      - db
+
+  runner:
+    image: code.forgejo.org/forgejo/runner:6
+    container_name: forgejo-runner
+    environment:
+      - FORGEJO_INSTANCE_URL=http://forgejo:3000
+      - FORGEJO_RUNNER_REGISTRATION_TOKEN=${FORGEJO_RUNNER_TOKEN}
+      - FORGEJO_RUNNER_NAME=homelab-runner
+    restart: always
+    networks:
+      - core
+      - internal
+    volumes:
+      - ./runner:/data
+      - /var/run/docker.sock:/var/run/docker.sock
+    group_add:
+      - "988"
+    depends_on:
+      - server
+    command:
+      - sh
+      - -c
+      - |
+        if [ ! -f /data/config.yml ]; then forgejo-runner generate-config > /data/config.yml; fi &&
+        if [ ! -f /data/.runner ]; then forgejo-runner register --no-interactive --instance $$FORGEJO_INSTANCE_URL --token $$FORGEJO_RUNNER_REGISTRATION_TOKEN --name $$FORGEJO_RUNNER_NAME --config /data/config.yml; fi &&
+        forgejo-runner daemon --config /data/config.yml
+
+  db:
+    image: postgres:17-alpine
+    container_name: forgejo-db
+    environment:
+      - POSTGRES_DB=${FORGEJO_DB_NAME}
+      - POSTGRES_USER=${FORGEJO_DB_USER}
+      - POSTGRES_PASSWORD=${FORGEJO_DB_PASSWORD}
+    restart: always
+    networks:
+      - internal
+    volumes:
+      - ./postgres:/var/lib/postgresql/data

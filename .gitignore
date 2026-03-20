@@ -1,0 +1,6 @@
+**/.env
+**/forgejo/forgejo
+**/forgejo/repositories
+**/forgejo/runner
+**/forgejo/etc
+**/postgres

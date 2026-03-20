@@ -1,0 +1,80 @@
+- name: Home
+  # Optionally, if you only have a single page you can hide the desktop navigation for a cleaner look
+  # hide-desktop-navigation: true
+  columns:
+    - size: small
+      widgets:
+        - type: calendar
+          first-day-of-week: monday
+        - type: server-stats
+          servers:
+            - type: local
+              name: Services
+        - type: dns-stats
+          service: pihole-v6
+          url: https://pihole.mgpop.eu
+          password: cCT-eCMu
+
+    - size: full
+      widgets:
+        - type: docker-containers
+          containers:
+            glance:
+              name: Glance
+              description: Dashboard
+              url: https://dashboard.mgpop.eu
+              icon: si:container-icon
+              hide: false
+
+        - type: videos
+          channels:
+            - UCXuqSBlHAE6Xw-yeJA0Tunw # Linus Tech Tips
+            - UCT6AJiTYspOILBK3hMWEq2g # Switch & Click
+            - UCBJycsmduvYEL83R_U4JriQ # Marques Brownlee
+            - UCHnyfMqiRRG1u-2MsSQLbXA # Veritasium
+            - UC-eegKVWEgBCa4OzjnK_PtA # TLDR EU
+            - UC22BdTgxefuvUivrjesETjg # History Matters
+
+        - type: group
+          widgets:
+            - type: reddit
+              subreddit: technology
+              show-thumbnails: true
+            - type: reddit
+              subreddit: selfhosted
+              show-thumbnails: true
+
+    - size: small
+      widgets:
+        - type: group
+          widgets:
+            - type: weather
+              location: Enschede, the Netherlands
+              units: metric # alternatively "imperial"
+              hour-format: 24h # alternatively "24h"
+              # Optionally hide the location from being displayed in the widget
+              # hide-location: true
+            - type: weather
+              location: Bistrita, Romania
+              units: metric # alternatively "imperial"
+              hour-format: 24h # alternatively "24h"
+
+        - type: markets
+          markets:
+            - symbol: VWCE.AS
+              name: FTSE All-World UCITS ETF ACC
+            - symbol: VWRL.AS
+              name: FTSE All-World UCITS ETF DIS
+            - symbol: VUSA.AS
+              name: S&P 500 UCITS ETF
+
+        - type: releases
+          cache: 1d
+          # Without authentication the Github API allows for up to 60 requests per hour. You can create a
+          # read-only token from your Github account settings and use it here to increase the limit.
+          # token: ...
+          repositories:
+            - glanceapp/glance
+            - go-gitea/gitea
+            - immich-app/immich
+            - syncthing/syncthing
